@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CRM AI Demo
 
-## Getting Started
+A small CRM built with **Next.js 16**, **Tailwind**, **Supabase** (database + auth),
+**Claude** (AI email drafting), and **Mailgun** (sending). Deployable to **Vercel**.
 
-First, run the development server:
+## Features
+
+1. **Contacts** — store name, email, company, and notes. Full create / edit / delete,
+   scoped per user with Supabase Row Level Security.
+2. **AI email drafting** — on a contact, type a short prompt and click **Generate
+   email**. Claude writes a subject + body using the contact's details.
+3. **Review before send** — the generated subject and body are fully editable. You
+   review, tweak, then click **Send**. Mailgun delivers it and the email is logged
+   in the contact's history.
+
+## Tech
+
+- Next.js 16 (App Router) + React 19 + Tailwind v4
+- `@supabase/ssr` for cookie-based auth (email/password)
+- `@anthropic-ai/sdk` (server-side; the API key never reaches the browser)
+- `mailgun.js` for delivery
+
+## Setup
+
+### 1. Install
+
+```bash
+npm install
+```
+
+### 2. Create a Supabase project & run the schema
+
+1. Create a project at <https://supabase.com>.
+2. Open **SQL Editor** and run the contents of
+   [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql).
+   This creates the `contacts` and `emails` tables and enables Row Level Security.
+3. (Optional, recommended for the demo) **Authentication → Sign In / Providers →
+   Email**: turn **Confirm email** off so you can sign up and log in immediately.
+
+### 3. Configure environment variables
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in:
+
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase →
+  **Project Settings → API**.
+- `ANTHROPIC_API_KEY` — <https://console.anthropic.com> → **API Keys**.
+- `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAILGUN_FROM` — your Mailgun account.
+  - No verified domain yet? Use your Mailgun **sandbox** domain and add the
+    recipient as an **Authorized Recipient** in Mailgun (sandbox can only send to
+    verified addresses). EU accounts also set `MAILGUN_API_BASE=https://api.eu.mailgun.net`.
+
+### 4. Run
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. Sign up, add a contact, open it, generate an email,
+review, and send.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy to Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Push this repo to GitHub and import it in Vercel.
+2. Add the same environment variables (from `.env.local`) in **Project Settings →
+   Environment Variables**.
+3. Deploy. Add your production URL to Supabase **Authentication → URL Configuration**.
 
-## Learn More
+## Notes
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- The Claude API key and Mailgun key are only used in server-side route handlers
+  (`app/api/emails/*`) — they are never exposed to the client.
+- AI generation requires `ANTHROPIC_API_KEY`; sending requires Mailgun to be
+  configured. The rest of the app (auth, contacts) works without them.
