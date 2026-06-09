@@ -10,7 +10,6 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const isLogin = mode === "login";
@@ -19,7 +18,6 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    setMessage(null);
 
     const supabase = createClient();
 
@@ -36,21 +34,16 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
       router.push("/contacts");
       router.refresh();
     } else {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const { error } = await supabase.auth.signUp({ email, password });
       if (error) {
         setError(error.message);
         setLoading(false);
         return;
       }
-      if (data.session) {
-        router.push("/contacts");
-        router.refresh();
-      } else {
-        setMessage(
-          "Check your email to confirm your account, then sign in. (You can also disable email confirmation in Supabase Auth settings.)",
-        );
-        setLoading(false);
-      }
+      // Email confirmation is disabled in Supabase, so sign-up returns a
+      // session immediately — go straight into the app.
+      router.push("/contacts");
+      router.refresh();
     }
   }
 
@@ -99,7 +92,6 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           </div>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
-          {message && <p className="text-sm text-emerald-600">{message}</p>}
 
           <button
             type="submit"

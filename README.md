@@ -34,8 +34,9 @@ npm install
 2. Open **SQL Editor** and run the contents of
    [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql).
    This creates the `contacts` and `emails` tables and enables Row Level Security.
-3. (Optional, recommended for the demo) **Authentication → Sign In / Providers →
-   Email**: turn **Confirm email** off so you can sign up and log in immediately.
+3. **Authentication → Sign In / Providers → Email**: turn **Confirm email** OFF.
+   The app logs users in immediately after sign-up (no email-confirmation step),
+   so this must be off or new users won't get a session.
 
 ### 3. Configure environment variables
 
